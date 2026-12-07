@@ -33,4 +33,8 @@ node -e '
 '
 
 SERVER_URL=https://localhost:8443 ADMIN_URL=http://127.0.0.1:8080 CERT_DIR=./certs \
-  node test/scenario.js
+  ROUND_MS=10000 node test/scenario.js
+
+# 重启持久化专项（自管独立端口/数据文件，不影响上面的服务）
+SERVER_URL=https://localhost:8443 ADMIN_URL=http://127.0.0.1:8080 CERT_DIR=./certs \
+  ROUND_MS=10000 node test/restart-persistence.js

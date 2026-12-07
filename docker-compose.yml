@@ -26,6 +26,7 @@ services:
       SERVER_CERT_FILE: /certs/server.crt
       SERVER_KEY_FILE: /certs/server.key
       DATA_FILE: /data/state.json
+      ROUND_MS: "10000"   # 报送每 10 秒一轮
     ports:
       - "8443:8443"   # 双向 TLS 接收端
       - "8080:8080"   # 网管网页
@@ -52,7 +53,6 @@ services:
       CERT_FILE: /certs/terminal-a.crt
       KEY_FILE: /certs/terminal-a.key
       CA_FILE: /certs/ca.crt
-      INTERVAL_MS: "3000"
     volumes:
       - ./certs:/certs:ro
     depends_on:
@@ -69,7 +69,6 @@ services:
       CERT_FILE: /certs/terminal-b.crt
       KEY_FILE: /certs/terminal-b.key
       CA_FILE: /certs/ca.crt
-      INTERVAL_MS: "4000"
     volumes:
       - ./certs:/certs:ro
     depends_on:
@@ -85,11 +84,26 @@ services:
       SERVER_URL: https://server:8443
       ADMIN_URL: http://server:8080
       CERT_DIR: /certs
+      ROUND_MS: "10000"
     volumes:
       - ./certs:/certs:ro
     depends_on:
       server:
         condition: service_healthy
+
+  selftest-restart:
+    build: .
+    image: mtls-demo-app
+    profiles: ["test"]
+    # 重启持久化测试在同一容器内自起/自杀接收端进程（独立 8444/8081 端口与 /tmp 数据），
+    # 走 localhost；证书 SAN 已含 localhost 与 127.0.0.1
+    command: ["node", "test/restart-persistence.js"]
+    environment:
+      CERT_DIR: /certs
+      DATA_DIR: /tmp/restart-test
+      ROUND_MS: "10000"
+    volumes:
+      - ./certs:/certs:ro
 
 volumes:
   server-data:

@@ -53,6 +53,10 @@ adminServer.listen(ADMIN_PORT, () => {
 
 function shutdown(sig) {
   console.log(`\n收到 ${sig}，正在退出...`);
+  // close() 会等待所有 keep-alive 长连接自然结束；终端连接是长连接，
+  // 不能因此挂住关停——给 1.2s 优雅期后强制退出（状态每次变更都已落盘，无数据损失）
+  const forceTimer = setTimeout(() => process.exit(0), 1200);
+  forceTimer.unref();
   mtlsServer.close();
   adminServer.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 1500).unref();

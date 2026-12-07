@@ -9,8 +9,7 @@
     "terminal:a": "TERMINAL_NAME=terminal-a node terminal/terminal.js",
     "terminal:b": "TERMINAL_NAME=terminal-b node terminal/terminal.js",
     "test": "bash test/run-local.sh"
-  },
-  "engines": {
+  },  "engines": {
     "node": ">=20"
   }
 }
